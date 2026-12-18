@@ -1,0 +1,22 @@
+{
+  "name": "hotel-asset",
+  "private": true,
+  "packageManager": "pnpm@12.26.0",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev --parallel",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:e2e": "pnpm --filter @hotel-asset/web test:e2e",
+    "db:migrate": "pnpm --filter @hotel-asset/api db:migrate",
+    "db:seed": "pnpm --filter @hotel-asset/api db:seed",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "prettier": "^3.3.0",
+    "turbo": "^2.0.0",
+    "typescript": "^5.6.0"
+  }
+}
