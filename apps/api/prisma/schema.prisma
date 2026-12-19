@@ -1,0 +1,96 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               Int        @id @default(autoincrement())
+  username         String     @unique
+  passwordHash     String
+  role             String     @default("user")
+  refreshTokenHash String?
+  transfers        Transfer[]
+  writeOffs        WriteOff[]
+
+  @@map("users")
+}
+
+model Entity {
+  id        Int        @id @default(autoincrement())
+  name      String     @unique
+  locations Location[]
+
+  @@map("entities")
+}
+
+model Location {
+  id             Int             @id @default(autoincrement())
+  name           String
+  color          String
+  entityId       Int
+  entity         Entity          @relation(fields: [entityId], references: [id])
+  inventory      InventoryItem[]
+  transfersOut   Transfer[]      @relation("TransferFrom")
+  transfersIn    Transfer[]      @relation("TransferTo")
+  writeOffs      WriteOff[]
+
+  @@map("locations")
+}
+
+model Material {
+  id        Int             @id @default(autoincrement())
+  name      String
+  price     Float
+  imageUrl  String?
+  inventory InventoryItem[]
+  transfers Transfer[]
+  writeOffs WriteOff[]
+
+  @@map("materials")
+}
+
+model InventoryItem {
+  materialId Int
+  locationId Int
+  quantity   Int
+  material   Material @relation(fields: [materialId], references: [id])
+  location   Location @relation(fields: [locationId], references: [id])
+
+  @@id([materialId, locationId])
+  @@map("inventory_items")
+}
+
+model Transfer {
+  id             Int      @id @default(autoincrement())
+  quantity       Int
+  createdAt      DateTime @default(now())
+  materialId     Int
+  fromLocationId Int
+  toLocationId   Int
+  userId         Int
+  material       Material @relation(fields: [materialId], references: [id])
+  fromLocation   Location @relation("TransferFrom", fields: [fromLocationId], references: [id])
+  toLocation     Location @relation("TransferTo", fields: [toLocationId], references: [id])
+  user           User     @relation(fields: [userId], references: [id])
+
+  @@map("transfers")
+}
+
+model WriteOff {
+  id         Int      @id @default(autoincrement())
+  quantity   Int
+  reason     String
+  createdAt  DateTime @default(now())
+  materialId Int
+  locationId Int
+  userId     Int
+  material   Material @relation(fields: [materialId], references: [id])
+  location   Location @relation(fields: [locationId], references: [id])
+  user       User     @relation(fields: [userId], references: [id])
+
+  @@map("write_offs")
+}
